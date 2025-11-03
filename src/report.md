@@ -92,37 +92,68 @@
 
 <img src="./Screenshots/Part 2.1.png" alt="network_route" width="500"/>
 
-Опиши сетевой интерфейс, соответствующий внутренней сети, на обеих машинах и задай следующие адреса и маски: ws1 — 192.168.100.10, маска /16, ws2 — 172.24.116.8, маска /12.
+	Опиши сетевой интерфейс, соответствующий внутренней сети, на обеих машинах и задай следующие адреса и маски: ws1 — 192.168.100.10, маска /16, ws2 — 172.24.116.8, маска /12.
 
-В отчёт помести скрины с содержанием изменённого файла etc/netplan/00-installer-config.yaml для каждой машины.
+<img src="./Screenshots/Part 2.2.png" alt="network_route" width="500"/>
+
+<img src="./Screenshots/Part 2.3.png" alt="network_route" width="500"/>
 
 
-Выполни команду netplan apply для перезапуска сервиса сети.
+	Выполни команду netplan apply для перезапуска сервиса сети.
 
-В отчёт помести скрин с вызовом и выводом использованной команды.
+<img src="./Screenshots/Part 2.4.png" alt="network_route" width="500"/>
 
+<img src="./Screenshots/Part 2.5.png" alt="network_route" width="500"/>
 
 2.1. Добавление статического маршрута вручную
 
-Добавь статический маршрут от одной машины до другой и обратно при помощи команды вида ip r add.
+	Добавь статический маршрут от одной машины до другой и обратно при помощи команды вида ip r add.
+	Пропингуй соединение между машинами.
 
-Пропингуй соединение между машинами.
+<img src="./Screenshots/Part 2.6.png" alt="network_route" width="500"/>
 
-В отчёт помести скрин с вызовом и выводом использованных команд.
-
+<img src="./Screenshots/Part 2.7.png" alt="network_route" width="500"/>
 
 2.2. Добавление статического маршрута с сохранением
 
-Перезапусти машины.
+	Перезапусти машины.
 
-Добавь статический маршрут от одной машины до другой с помощью файла /etc/netplan/00-installer-config.yaml.
+<img src="./Screenshots/Part 2.8.png" alt="network_route" width="500"/>
 
-В отчёт помести скрин с содержанием изменённого файла /etc/netplan/00-installer-config.yaml.
+<img src="./Screenshots/Part 2.9.png" alt="network_route" width="500"/>
+
+	Добавь статический маршрут от одной машины до другой с помощью файла /etc/netplan/00-installer-config.yaml.
+
+<img src="./Screenshots/Part 2.10.png" alt="network_route" width="500"/>
+
+<img src="./Screenshots/Part 2.11.png" alt="network_route" width="500"/>
+
+	Пропингуй соединение между машинами.
+	
+<img src="./Screenshots/Part 2.12.png" alt="network_route" width="500"/>
+
+<img src="./Screenshots/Part 2.13.png" alt="network_route" width="500"/>
 
 
-Пропингуй соединение между машинами.
+**Part 3. Утилита iperf3**
 
-В отчёт помести скрин с вызовом и выводом использованной команды.
+3.1. Скорость соединения
+
+Переведи и запиши в отчёт: 
+	
+	8 Mbps = 1 MB/s	
+	100 MB/s = 819200 Kbps
+	1 Gbps = 1024 Mbps
+
+3.2. Утилита iperf3
+
+Измерь скорость соединения между ws1 и ws2.
+
+`Для начала замера скорости на ws2 начинаем "слушать", используя команду iperf3 -s. Далее, на ws1 для замера скорости вводим команду iperf3 -c 172.24.116.8`
+
+<img src="./Screenshots/Part 2.14.png" alt="network_route" width="500"/>
+
+<img src="./Screenshots/Part 2.15.png" alt="network_route" width="500"/>
 
 
 
