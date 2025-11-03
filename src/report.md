@@ -156,4 +156,43 @@
 <img src="./Screenshots/Part 2.15.png" alt="network_route" width="500"/>
 
 
+**Part 4. Сетевой экран**
+
+4.1. Утилита iptables
+
+	Создай файл /etc/firewall.sh, имитирующий файрвол, на ws1 и ws2:
+
+`firewall.sh для ws1`
+
+<img src="./Screenshots/Part 2.16.png" alt="network_route" width="500"/>
+
+`firewall.sh для ws2`
+
+<img src="./Screenshots/Part 2.17.png" alt="network_route" width="500"/>
+
+	Запусти файлы на обеих машинах командами chmod +x /etc/firewall.sh и /etc/firewall.sh.
+
+<img src="./Screenshots/Part 2.18.png" alt="network_route" width="500"/>
+
+<img src="./Screenshots/Part 2.19.png" alt="network_route" width="500"/>
+
+	В отчёте опиши разницу между стратегиями, применёнными в первом и втором файлах.
+	
+`Разница в том, что если запрещающее правило стоит до разрешающего, то разрешающее правило не будет работать. Соотвественно, ws1 будет пинговаться, а ws2 не будет.`
+
+4.2. Утилита nmap
+
+
+Командой ping найди машину, которая не «пингуется», после чего утилитой nmap покажи, что хост машины запущен.
+Проверка: в выводе nmap должно быть сказано: Host is up.
+
+	Сначала с ws1 пингуем ws2 командой ping -c 5 172.24.116.8. Как видно из скрина, пингуется.
+	
+<img src="./Screenshots/Part 2.20.png" alt="network_route" width="500"/>
+
+	Далее с ws2 пингуем ws1 командой ping -c 5 192.168.100.10. Как видно из скрина, не пингуется.
+	Командой sudo nmap 192.168.100.10 проверяем, что хост машины запущен (в выводе команды прописано `Host is up`).
+	
+<img src="./Screenshots/Part 2.21.png" alt="network_route" width="500"/>
+
 
