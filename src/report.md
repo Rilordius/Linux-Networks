@@ -378,3 +378,145 @@ default via 10.10.0.1 dev eth0
 <img src="./Screenshots/Part 5.6.png" alt="network_route" width="500"/>
 
 <img src="./Screenshots/Part 5.6.1.png" alt="network_route" width="500"/>
+
+Part 6. Динамическая настройка IP с помощью DHCP
+
+	Для r2 настрой в файле /etc/dhcp/dhcpd.conf конфигурацию службы DHCP:
+	
+<img src="./Screenshots/Part 6.png" alt="network_route" width="500"/>
+
+	2) В файле resolv.conf пропиши nameserver 8.8.8.8.
+
+<img src="./Screenshots/Part 6.1.png" alt="network_route" width="500"/>
+
+	Перезагрузил службу DHCP командой systemctl restart isc-dhcp-server:
+	
+<img src="./Screenshots/Part 6.2.png" alt="network_route" width="500"/>
+
+	Машину ws21 перезагрузил при помощи reboot: 
+	
+<img src="./Screenshots/Part 6.3.png" alt="network_route" width="500"/>
+
+	Через ip a покажи, что она получила адрес:
+
+<img src="./Screenshots/Part 6.4.png" alt="network_route" width="500"/>
+ 	
+	Также пропинговал ws22 с ws21:
+	
+<img src="./Screenshots/Part 6.5.png" alt="network_route" width="500"/>
+
+	Укажи MAC-адрес у ws11, для этого в etc/netplan/00-installer-config.yaml надо добавить строки: macaddress: 10:10:10:10:10:BA, dhcp4: true.
+
+<img src="./Screenshots/Part 6.6.png" alt="network_route" width="500"/>
+
+
+Для r1 настрой аналогично r2, но сделай выдачу адресов с жесткой привязкой к MAC-адресу (ws11). Проведи аналогичные тесты.
+
+	 Настройка dhcpd.conf для r1:
+
+<img src="./Screenshots/Part 6.7.png" alt="network_route" width="500"/>
+
+	Рестарт isc-dhcp-server для r1:
+
+<img src="./Screenshots/Part 6.8.png" alt="network_route" width="500"/>
+
+	Измененный файл resolv.conf для r1: 
+	
+<img src="./Screenshots/Part 6.9.png" alt="network_route" width="500"/>
+
+	После перезагрузки ws11 проверяем через ip a, что ws11 получил адрес.
+
+<img src="./Screenshots/Part 6.10.png" alt="network_route" width="500"/>
+
+	Пропинговал ws22 с ws21:
+	
+<img src="./Screenshots/Part 6.13.png" alt="network_route" width="500"/>
+	
+	Запроси с ws21 обновление IP-адреса.
+	С помощью команды sudo dhclient -r enp0s3 освобождаю текущий адрес, далее с помощью команды sudo dhclient запрашиваю новый адрес.
+	
+<img src="./Screenshots/Part 6.14.png" alt="network_route" width="500"/>
+
+В отчёте помести скрины IP до и после обновления.
+	
+	ip a до обновления:
+	
+<img src="./Screenshots/Part 6.4.png" alt="network_route" width="500"/>
+
+	ip a после обновления:
+	
+<img src="./Screenshots/ip posle.png" alt="network_route" width="500"/>
+
+	В отчёте опиши, какими опциями DHCP сервера пользовался в данном пункте.
+
+`- В данном пункте пользовался опцией -r для того, чтобы очистить список ip адресов.`
+
+Part 7. NAT
+
+	В файле /etc/apache2/ports.conf на ws22 и r1 измени строку Listen 80 на Listen 0.0.0.0:80, то есть сделай сервер Apache2 общедоступным.
+
+<img src="./Screenshots/Part 7.png" alt="network_route" width="500"/>
+
+<img src="./Screenshots/Part 7.1.png" alt="network_route" width="500"/>
+
+	Запусти веб-сервер Apache командой service apache2 start на ws22 и r1.
+
+<img src="./Screenshots/Part 7.2.png" alt="network_route" width="500"/>
+
+<img src="./Screenshots/Part 7.3.png" alt="network_route" width="500"/>
+
+	Добавь в фаервол, созданный по аналогии с фаерволом из Части 4, на r2 следующие правила:
+
+	1) Удаление правил в таблице filter — iptables -F;
+
+	2) Удаление правил в таблице «NAT» — iptables -F -t nat;
+
+	3) Отбрасывать все маршрутизируемые пакеты — iptables --policy FORWARD DROP.
+
+<img src="./Screenshots/Part 7.4.png" alt="network_route" width="500"/>
+
+	Запусти файл также, как в Части 4.
+
+<img src="./Screenshots/Part 7.5.png" alt="network_route" width="500"/>
+
+	Проверь соединение между ws22 и r1 командой ping.
+	При запуске файла с этими правилами, ws22 не должна «пинговаться» с r1.
+	
+<img src="./Screenshots/Part 7.6.png" alt="network_route" width="500"/>
+
+
+
+
+Добавь в файл ещё одно правило:
+
+4) Разрешить маршрутизацию всех пакетов протокола ICMP.
+
+Запусти файл также, как в Части 4.
+
+Проверь соединение между ws22 и r1 командой ping.
+При запуске файла с этими правилами, ws22 должна «пинговаться» с r1.
+
+В отчёт помести скрины с вызовом и выводом использованной команды.
+
+
+Добавь в файл ещё два правила:
+
+5) Включи SNAT, а именно маскирование всех локальных IPиз локальной сети, находящейся за r2 (по обозначениям из Части 5 — сеть 10.20.0.0).
+Совет: стоит подумать о маршрутизации внутренних пакетов, а также внешних пакетов с установленным соединением.
+
+6) Включи DNAT на 8080 порт машины r2 и добавить к веб-серверу Apache, запущенному на ws22, доступ извне сети.
+Совет: стоит учесть, что при попытке подключения возникнет новое tcp-соединение, предназначенное ws22 и 80 порту.
+
+В отчёт помести скрин с содержанием изменённого файла.
+
+
+Запусти файл также, как в Части 4.
+Перед тестированием рекомендуется отключить сетевой интерфейс NAT (его наличие можно проверить командой ip a) в VirtualBox, если он включен.
+
+Проверь соединение по TCP для SNAT: для этого с ws22 подключиться к серверу Apache на r1 командой:
+telnet [адрес] [порт]
+
+Проверь соединение по TCP для DNAT: для этого с r1 подключиться к серверу Apache на ws22 командой telnet (обращаться по адресу r2 и порту 8080).
+
+В отчёт помести скрины с вызовом и выводом использованных команд.
+
